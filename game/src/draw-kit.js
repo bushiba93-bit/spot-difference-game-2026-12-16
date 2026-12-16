@@ -161,6 +161,62 @@ export function star(ctx, x, y, r, fill) {
   ctx.fill();
 }
 
+// Finishing pass over a painted panel: warm top light, soft corner
+// vignette and a whisper of paper grain, identical on both twins so the
+// texture never reads as a difference. Lifts flat colour into print.
+export function finishPanel(ctx, w, h, seed = 7) {
+  const light = ctx.createLinearGradient(0, 0, 0, h);
+  light.addColorStop(0, 'rgba(255,250,230,0.14)');
+  light.addColorStop(0.45, 'rgba(255,250,230,0)');
+  light.addColorStop(1, 'rgba(40,30,70,0.10)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, w, h);
+  const vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.42, w / 2, h / 2, w * 0.72);
+  vig.addColorStop(0, 'rgba(30,25,60,0)');
+  vig.addColorStop(1, 'rgba(30,25,60,0.16)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+  const rnd = seeded(seed);
+  for (let i = 0; i < 420; i++) {
+    const x = rnd() * w;
+    const y = rnd() * h;
+    circle(ctx, x, y, 0.7 + rnd() * 1.1,
+      rnd() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(60,45,30,0.045)');
+  }
+}
+
+// A hanging planter: pot, trailing vines and three blooms.
+export function hangingPlant(ctx, x, y, scale = 1) {
+  line(ctx, x, y - 34 * scale, x - 16 * scale, y, 'rgba(107,70,50,0.8)', 2);
+  line(ctx, x, y - 34 * scale, x + 16 * scale, y, 'rgba(107,70,50,0.8)', 2);
+  line(ctx, x, y - 34 * scale, x, y, 'rgba(107,70,50,0.8)', 2);
+  poly(ctx, [
+    [x - 20 * scale, y], [x + 20 * scale, y],
+    [x + 13 * scale, y + 22 * scale], [x - 13 * scale, y + 22 * scale],
+  ], '#c96f4a');
+  ctx.fillStyle = '#a85638';
+  rr(ctx, x - 22 * scale, y - 5 * scale, 44 * scale, 9 * scale, 4 * scale);
+  ctx.fill();
+  const rnd = seeded(Math.round(x * 3 + y));
+  for (let i = 0; i < 7; i++) {
+    const vx = x + (rnd() - 0.5) * 44 * scale;
+    const len = (26 + rnd() * 34) * scale;
+    ctx.strokeStyle = i % 2 ? '#3f9e6e' : '#35936d';
+    ctx.lineWidth = 2.6 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(vx, y + 2 * scale);
+    ctx.quadraticCurveTo(vx + (rnd() - 0.5) * 14 * scale, y + len * 0.6, vx, y + len);
+    ctx.stroke();
+    circle(ctx, vx, y + len, 4.5 * scale, i % 2 ? '#46a874' : '#3f9e6e');
+  }
+  circle(ctx, x - 12 * scale, y - 8 * scale, 11 * scale, '#46a874');
+  circle(ctx, x + 4 * scale, y - 13 * scale, 13 * scale, '#3f9e6e');
+  circle(ctx, x + 16 * scale, y - 7 * scale, 10 * scale, '#35936d');
+  flower(ctx, x - 8 * scale, y - 12 * scale, 6 * scale, '#ff8fab');
+  flower(ctx, x + 12 * scale, y - 14 * scale, 6 * scale, '#ffd94d');
+}
+
 export function text(ctx, str, x, y, font, fill, align = 'center') {
   ctx.font = font;
   ctx.fillStyle = fill;

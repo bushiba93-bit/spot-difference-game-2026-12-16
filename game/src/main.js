@@ -3,7 +3,7 @@
 
 import { SCENES, PANEL_W, PANEL_H } from './scenes.js';
 import { DoubleTake, HINT_COST, MISS_PENALTY_SECONDS } from './game.js';
-import { rr, circle, ellipse, line, star, text, seeded } from './draw-kit.js';
+import { rr, circle, ellipse, line, star, text, seeded, finishPanel } from './draw-kit.js';
 import { sfx } from './audio.js';
 
 const W = 1280;
@@ -78,6 +78,21 @@ function drawBackground(now) {
   }
   ellipse(ctx, 150, 700, 420, 130, 'rgba(127,211,247,0.10)');
   ellipse(ctx, 1160, 30, 380, 140, 'rgba(255,143,171,0.10)');
+  // Slow bokeh orbs drift behind the panels for depth.
+  const bokeh = seeded(99);
+  const tints = ['255,217,77', '255,143,171', '127,211,247', '167,224,139'];
+  for (let i = 0; i < 26; i++) {
+    const bx = bokeh() * W;
+    const by = (bokeh() * H + Math.sin(now * 0.24 + i * 1.7) * 14 + H) % H;
+    const br = 12 + bokeh() * 38;
+    const orb = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+    orb.addColorStop(0, `rgba(${tints[i % 4]},0.13)`);
+    orb.addColorStop(1, `rgba(${tints[i % 4]},0)`);
+    ctx.fillStyle = orb;
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function drawPanel(panelIndex, now, shakeX) {
@@ -97,6 +112,7 @@ function drawPanel(panelIndex, now, shakeX) {
   ctx.clip();
   ctx.translate(x, p.y);
   game.scene.paint(ctx, panelIndex === 1);
+  finishPanel(ctx, PANEL_W, PANEL_H, 1000 + game.sceneIndex * 17);
 
   // Found markers ring both twins.
   for (const i of game.found) {
@@ -301,9 +317,29 @@ function drawStars(cx, y, count, size = 26) {
 }
 
 function drawTitle(now) {
-  text(ctx, 'DOUBLE TAKE', W / 2, 86, '800 76px "Trebuchet MS", Verdana, sans-serif', '#ffffff');
+  // Twin rings logo: two overlapping circles, one check, one question.
+  const bob = Math.sin(now * 1.6) * 3;
+  for (const [dx, ring] of [[-26, '#4ade80'], [26, '#ff8fab']]) {
+    ctx.beginPath();
+    ctx.arc(W / 2 + dx, 44 + bob, 21, 0, Math.PI * 2);
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+  }
+  line(ctx, W / 2 - 34, 44 + bob, W / 2 - 28, 50 + bob, '#ffffff', 4);
+  line(ctx, W / 2 - 28, 50 + bob, W / 2 - 18, 38 + bob, '#ffffff', 4);
+  text(ctx, '?', W / 2 + 26, 45 + bob, '800 24px "Trebuchet MS", Verdana, sans-serif', '#ffffff');
+  ctx.save();
+  ctx.shadowColor = 'rgba(255,143,171,0.45)';
+  ctx.shadowBlur = 26;
+  const titleGrad = ctx.createLinearGradient(W / 2 - 300, 0, W / 2 + 300, 0);
+  titleGrad.addColorStop(0, '#ffffff');
+  titleGrad.addColorStop(0.55, '#ffe9c9');
+  titleGrad.addColorStop(1, '#ffd94d');
+  text(ctx, 'DOUBLE TAKE', W / 2, 104, '800 76px "Trebuchet MS", Verdana, sans-serif', titleGrad);
+  ctx.restore();
   text(ctx, 'Two pictures. One is lying. Spot every difference.',
-    W / 2, 140, '600 25px "Trebuchet MS", Verdana, sans-serif', '#ffd94d');
+    W / 2, 150, '600 25px "Trebuchet MS", Verdana, sans-serif', '#ffd94d');
 
   // Live preview: the café twins with two differences already ringed.
   const previewScene = SCENES[1];
@@ -326,6 +362,7 @@ function drawTitle(now) {
     ctx.translate(x, y);
     ctx.scale(pw / PANEL_W, ph / PANEL_H);
     previewScene.paint(ctx, side === 1);
+    finishPanel(ctx, PANEL_W, PANEL_H, 1017);
     for (const i of [0, 3]) {
       const d = previewScene.diffs[i];
       ctx.beginPath();

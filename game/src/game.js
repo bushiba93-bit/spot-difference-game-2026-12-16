@@ -171,14 +171,34 @@ export class DoubleTake {
       this.say(`${this.remaining} differences still hiding…`);
       return;
     }
-    if (kind === 'cover') {
-      this.startGame(1); // Café Terrace, warm and readable
+    if (kind === 'cover' || kind === 'train') {
+      this.startGame(3); // Night Train: richest scene, readable at a glance
+      [0, 3, 4, 6].forEach((i) => this.found.add(i));
+      this.score = 1600;
+      this.combo = 4;
+      this.comboTimer = 7;
+      this.timeLeft = 112;
+      this.say('Found the reading passenger! 4 to go.');
+      return;
+    }
+    if (kind === 'cafe') {
+      this.startGame(1);
       [0, 3, 4].forEach((i) => this.found.add(i));
       this.score = 375;
       this.combo = 3;
       this.comboTimer = 6;
       this.timeLeft = 84;
       this.say('Found the sleeping cat! 3 to go.');
+      return;
+    }
+    if (kind === 'balloon') {
+      this.startGame(5);
+      [2, 4, 7, 9].forEach((i) => this.found.add(i));
+      this.score = 2400;
+      this.combo = 3;
+      this.comboTimer = 6;
+      this.timeLeft = 128;
+      this.say('Found the middle balloon colour! 6 to go.');
       return;
     }
     if (kind === 'park') {
@@ -189,16 +209,6 @@ export class DoubleTake {
       this.comboTimer = 5;
       this.timeLeft = 96;
       this.say('Found the kite colour! 3 to go.');
-      return;
-    }
-    if (kind === 'train') {
-      this.startGame(3);
-      [0, 3, 4, 6].forEach((i) => this.found.add(i));
-      this.score = 1600;
-      this.combo = 4;
-      this.comboTimer = 7;
-      this.timeLeft = 112;
-      this.say('Found the reading passenger! 4 to go.');
       return;
     }
     if (kind === 'win') {

@@ -5,6 +5,7 @@
 import {
   rr, circle, ellipse, poly, line, skyGradient, seeded, cloud, sun, pine,
   roundTree, bird, flower, grassTufts, speckles, softShadow, star, text,
+  hangingPlant,
 } from './draw-kit.js';
 
 export const PANEL_W = 580;
@@ -127,12 +128,45 @@ function paintCafeTerrace(ctx, right) {
   sun(ctx, 528, 58, 24);
   cloud(ctx, 90, 44, 0.6, 'rgba(255,255,255,0.85)');
 
-  // Building facade
-  ctx.fillStyle = '#f7e3c3';
+  // Building facade: warm plaster, faint brick courses, tiled roof lip.
+  const facade = ctx.createLinearGradient(0, 84, 0, 414);
+  facade.addColorStop(0, '#f9e7c8');
+  facade.addColorStop(1, '#f3d9ae');
+  ctx.fillStyle = facade;
   ctx.fillRect(36, 84, 508, 330);
-  ctx.fillStyle = '#eecfa8';
-  ctx.fillRect(36, 84, 508, 18);
+  ctx.strokeStyle = 'rgba(196,152,102,0.16)';
+  ctx.lineWidth = 1.6;
+  for (let y = 118; y < 414; y += 26) line(ctx, 36, y, 544, y, 'rgba(196,152,102,0.16)', 1.6);
+  for (let row = 0; row < 12; row++) {
+    const y = 92 + row * 26;
+    for (let x = 60 + (row % 2) * 34; x < 544; x += 68) {
+      line(ctx, x, y, x, y + 26, 'rgba(196,152,102,0.13)', 1.6);
+    }
+  }
+  // Roof tiles along the top edge.
+  for (let i = 0; i < 17; i++) {
+    const x = 30 + i * 31;
+    ctx.fillStyle = i % 2 ? '#c96f4a' : '#d97f52';
+    ctx.beginPath();
+    ctx.arc(x + 15, 92, 16, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(x - 1, 84, 32, 9);
+  }
+  ctx.fillStyle = 'rgba(120,70,40,0.18)';
+  ctx.fillRect(36, 98, 508, 7);
   speckles(ctx, 41, 44, 110, 536, 400, 'rgba(190,150,100,0.18)', 50, 2);
+  // Ivy creeping up both corners of the facade.
+  const ivy = (baseX, seed) => {
+    const rnd = seeded(seed);
+    for (let i = 0; i < 26; i++) {
+      const t = i / 26;
+      const x = baseX + Math.sin(t * 9 + seed) * 13 + (rnd() - 0.5) * 16;
+      const y = 410 - t * 300;
+      circle(ctx, x, y, 6 + rnd() * 7, i % 3 ? 'rgba(63,158,110,0.75)' : 'rgba(53,147,109,0.8)');
+    }
+  };
+  ivy(48, 11);
+  ivy(532, 23);
   // Upper windows
   const windowUnit = (x, curtains) => {
     ctx.fillStyle = '#8a5a3b';
@@ -167,6 +201,28 @@ function paintCafeTerrace(ctx, right) {
     ctx.fillRect(419, 119, 72, 10);
   }
 
+  // Hanging basket and a chalk menu board fill the wall between windows.
+  hangingPlant(ctx, 347, 138, 1.05);
+  ctx.save();
+  ctx.shadowColor = 'rgba(90,55,30,0.35)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = '#8a5a3b';
+  rr(ctx, 308, 196, 78, 40, 6); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#33544a';
+  rr(ctx, 313, 201, 68, 30, 4); ctx.fill();
+  text(ctx, 'MENU', 347, 209, '700 11px "Trebuchet MS", Verdana, sans-serif', '#ffe9c9');
+  line(ctx, 322, 219, 356, 219, 'rgba(255,250,240,0.75)', 2.4);
+  line(ctx, 322, 226, 366, 226, 'rgba(255,250,240,0.55)', 2.4);
+  // Two wall lamps glow either side of the terrace.
+  for (const lx of [160, 534]) {
+    circle(ctx, lx, 196, 17, 'rgba(255,214,120,0.35)');
+    line(ctx, lx, 178, lx, 188, '#6b4632', 3);
+    poly(ctx, [[lx - 11, 196], [lx + 11, 196], [lx + 6, 186], [lx - 6, 186]], '#33506b');
+    circle(ctx, lx, 199, 5.5, '#ffd94d');
+  }
+
   // Hanging sign
   line(ctx, 66, 96, 66, 150, '#6b4632', 4);
   line(ctx, 66, 104, 128, 104, '#6b4632', 4);
@@ -188,17 +244,26 @@ function paintCafeTerrace(ctx, right) {
     ellipse(ctx, 107, 158, 20, 4, '#e5c39a');
   }
 
-  // Awning with stripes and scalloped edge
+  // Awning with stripes and scalloped edge, shaded toward its hem.
   for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i % 2 ? '#fffaf0' : '#e4572e';
     const x = 56 + i * 47;
-    poly(ctx, [[x, 238], [x + 47, 238], [x + 40, 292], [x + 7, 292]], ctx.fillStyle);
+    const stripe = ctx.createLinearGradient(0, 238, 0, 312);
+    if (i % 2) { stripe.addColorStop(0, '#fffdf6'); stripe.addColorStop(1, '#f3e2c4'); }
+    else { stripe.addColorStop(0, '#f06a3c'); stripe.addColorStop(1, '#d94f26'); }
+    ctx.fillStyle = stripe;
+    poly(ctx, [[x, 238], [x + 47, 238], [x + 40, 292], [x + 7, 292]], stripe);
     ctx.beginPath();
     ctx.arc(x + 23.5, 292, 20, 0, Math.PI);
     ctx.fill();
+    line(ctx, x + 7, 292, x, 238, 'rgba(120,60,30,0.18)', 1.6);
   }
-  ctx.fillStyle = 'rgba(0,0,0,0.10)';
-  ctx.fillRect(56, 300, 470, 10);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillRect(56, 238, 470, 4);
+  const awningShade = ctx.createLinearGradient(0, 300, 0, 336);
+  awningShade.addColorStop(0, 'rgba(90,50,25,0.22)');
+  awningShade.addColorStop(1, 'rgba(90,50,25,0)');
+  ctx.fillStyle = awningShade;
+  ctx.fillRect(56, 300, 470, 36);
 
   // String lights under the awning
   ctx.strokeStyle = 'rgba(107,70,50,0.7)';
@@ -220,7 +285,10 @@ function paintCafeTerrace(ctx, right) {
   });
 
   // Terrace floor
-  ctx.fillStyle = '#e8c39a';
+  const floor = ctx.createLinearGradient(0, 414, 0, PANEL_H);
+  floor.addColorStop(0, '#eec9a2');
+  floor.addColorStop(1, '#dfae7c');
+  ctx.fillStyle = floor;
   ctx.fillRect(0, 414, PANEL_W, 106);
   ctx.strokeStyle = 'rgba(160,110,70,0.35)';
   ctx.lineWidth = 2;
@@ -231,12 +299,22 @@ function paintCafeTerrace(ctx, right) {
   // Tables and chairs
   const tableSet = (cx) => {
     softShadow(ctx, cx, 478, 74);
-    ctx.fillStyle = '#5b7a99';
-    rr(ctx, cx - 86, 408, 14, 62, 6); ctx.fill();
-    rr(ctx, cx + 72, 408, 14, 62, 6); ctx.fill();
-    ctx.fillStyle = '#7fa6c9';
-    rr(ctx, cx - 90, 404, 22, 12, 5); ctx.fill();
-    rr(ctx, cx + 68, 404, 22, 12, 5); ctx.fill();
+    // Bistro chairs: curved backs, slatted seats, splayed legs.
+    for (const side of [-1, 1]) {
+      const bx = cx + side * 80;
+      ctx.strokeStyle = '#4a6a8a';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(bx, 398, 17, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.stroke();
+      line(ctx, bx - 15, 404, bx - 13, 434, '#5b7a99', 5);
+      line(ctx, bx + 15, 404, bx + 13, 434, '#5b7a99', 5);
+      ctx.fillStyle = '#7fa6c9';
+      rr(ctx, bx - 21, 430, 42, 9, 4); ctx.fill();
+      line(ctx, bx - 16, 439, bx - 20, 472, '#4a6a8a', 5);
+      line(ctx, bx + 16, 439, bx + 20, 472, '#4a6a8a', 5);
+    }
     line(ctx, cx, 420, cx, 472, '#6b4632', 6);
     ellipse(ctx, cx, 476, 30, 7, '#6b4632');
     ellipse(ctx, cx, 414, 58, 15, '#ffffff');
