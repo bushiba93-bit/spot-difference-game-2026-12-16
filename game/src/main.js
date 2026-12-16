@@ -176,8 +176,12 @@ function drawPanel(panelIndex, now, shakeX) {
           Math.max(1, 7 - age * 6), i % 2 ? '#ffd94d' : '#7bd3f7');
       }
       if (panelIndex === 0) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(20,40,30,0.75)';
+        ctx.shadowBlur = 6;
         text(ctx, `+${m.gained}`, m.x, m.y - 46 - age * 34,
           '800 26px "Trebuchet MS", Verdana, sans-serif', '#ffffff');
+        ctx.restore();
       }
     } else {
       const s = 15;
@@ -439,8 +443,11 @@ function draw(now) {
     const shaking = performance.now() < shakeUntil;
     const shakeX = shaking ? Math.sin(now * 70) * 6 : 0;
     drawHud(now);
-    drawPanel(0, now, shakeX);
-    drawPanel(1, now, shakeX);
+    // Paused: the pictures hide, so a stopped clock can't be used to study them.
+    if (game.screen !== 'paused') {
+      drawPanel(0, now, shakeX);
+      drawPanel(1, now, shakeX);
+    }
     drawFooter(now);
 
     if (game.screen === 'paused') {

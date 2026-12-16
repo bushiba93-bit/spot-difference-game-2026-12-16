@@ -168,8 +168,8 @@ export class DoubleTake {
       [0, 3, 4, 6].forEach((i) => this.found.add(i));
       this.score = 1600;
       this.combo = 4;
-      this.comboTimer = 7;
-      this.timeLeft = 112;
+      this.comboTimer = 99;
+      this.timeLeft = 96;
       this.say('Found the reading passenger! 4 to go.');
       this.messageTimer = 99;
       return;
@@ -179,8 +179,8 @@ export class DoubleTake {
       [0, 3, 4].forEach((i) => this.found.add(i));
       this.score = 375;
       this.combo = 3;
-      this.comboTimer = 6;
-      this.timeLeft = 84;
+      this.comboTimer = 99;
+      this.timeLeft = 74;
       // A live hint ring, so the screenshot shows the hint behaving.
       this.hintIndex = 1;
       this.hintTimer = 99;
@@ -195,7 +195,7 @@ export class DoubleTake {
       [0, 2, 4, 6].forEach((i) => this.found.add(i));
       this.score = 1150;
       this.combo = 3;
-      this.comboTimer = 6;
+      this.comboTimer = 99;
       this.timeLeft = 104;
       this.say('Found the songbird! 5 to go.');
       this.messageTimer = 99;
@@ -206,8 +206,8 @@ export class DoubleTake {
       [2, 4, 7, 9].forEach((i) => this.found.add(i));
       this.score = 2400;
       this.combo = 3;
-      this.comboTimer = 6;
-      this.timeLeft = 128;
+      this.comboTimer = 99;
+      this.timeLeft = 112;
       this.say('Found the middle balloon band! 6 to go.');
       this.messageTimer = 99;
       return;
@@ -217,8 +217,8 @@ export class DoubleTake {
       [0, 1, 3, 5].forEach((i) => this.found.add(i));
       this.score = 900;
       this.combo = 2;
-      this.comboTimer = 5;
-      this.timeLeft = 96;
+      this.comboTimer = 99;
+      this.timeLeft = 84;
       this.say('Found the kite colour! 3 to go.');
       this.messageTimer = 99;
       return;

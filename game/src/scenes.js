@@ -779,11 +779,11 @@ function paintGreenhouse(ctx, right) {
   tallPlant(508, 272, '#2e8b66');
   tallPlant(420, 190, '#57c48d');
 
-  // Centre showpiece flower — Difference: pink (left) vs white (right).
+  // Centre showpiece flower — Difference: deep pink (left) vs pale blush (right).
   line(ctx, 330, 470, 330, 366, '#1e6b4f', 7);
   ellipse(ctx, 302, 430, 30, 13, '#3fae7c', -0.5);
   ellipse(ctx, 360, 444, 30, 13, '#2e8b66', 0.5);
-  flower(ctx, 330, 338, 34, right ? '#ffffff' : '#ff8fab', '#ffb703');
+  flower(ctx, 330, 338, 34, right ? '#ffc7dd' : '#ff8fab', '#ffb703');
   flower(ctx, 288, 384, 17, '#c39bff');
   flower(ctx, 374, 392, 15, '#ffd94d');
 
@@ -1102,7 +1102,7 @@ function paintBalloonFestival(ctx, right) {
 
 export const SCENES = [
   {
-    id: 'alpine-lake', name: 'Alpine Lake', time: 100, paint: paintAlpineLake,
+    id: 'alpine-lake', name: 'Alpine Lake', time: 90, paint: paintAlpineLake,
     diffs: [
       { x: 150, y: 128, r: 44, label: 'the snow cap' },
       { x: 196, y: 352, r: 46, label: 'the sail colour' },
@@ -1112,7 +1112,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'cafe-terrace', name: 'Café Terrace', time: 115, paint: paintCafeTerrace,
+    id: 'cafe-terrace', name: 'Café Terrace', time: 100, paint: paintCafeTerrace,
     diffs: [
       { x: 108, y: 140, r: 42, label: 'the hanging sign' },
       { x: 455, y: 164, r: 46, label: 'the curtains' },
@@ -1123,7 +1123,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'autumn-park', name: 'Autumn Park', time: 130, paint: paintAutumnPark,
+    id: 'autumn-park', name: 'Autumn Park', time: 115, paint: paintAutumnPark,
     diffs: [
       { x: 430, y: 96, r: 46, label: 'the kite colour' },
       { x: 112, y: 208, r: 42, label: 'the squirrel' },
@@ -1135,7 +1135,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'night-train', name: 'Night Train', time: 145, paint: paintNightTrain,
+    id: 'night-train', name: 'Night Train', time: 125, paint: paintNightTrain,
     diffs: [
       { x: 505, y: 76, r: 42, label: 'the moon' },
       { x: 105, y: 132, r: 44, label: 'the station clock' },
@@ -1148,7 +1148,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'greenhouse', name: 'Botanical Greenhouse', time: 160, paint: paintGreenhouse,
+    id: 'greenhouse', name: 'Botanical Greenhouse', time: 140, paint: paintGreenhouse,
     diffs: [
       { x: 300, y: 140, r: 44, label: 'the hanging basket' },
       { x: 148, y: 268, r: 40, label: 'the butterfly colour' },
@@ -1162,7 +1162,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'balloon-festival', name: 'Balloon Festival', time: 175, paint: paintBalloonFestival,
+    id: 'balloon-festival', name: 'Balloon Festival', time: 150, paint: paintBalloonFestival,
     diffs: [
       { x: 128, y: 84, r: 44, label: 'the cloud by the sun' },
       { x: 238, y: 100, r: 42, label: 'the second flock' },
