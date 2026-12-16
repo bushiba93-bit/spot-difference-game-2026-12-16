@@ -21,7 +21,7 @@ Then open http://localhost:8080 — no build step, no network requests, just sta
 - **Combo** — chain finds within 8 seconds for growing bonus points.
 - **Hint** — the Hint button (or **H**) rings one unfound difference, −150 points, 3 per scene.
 - **Keyboard** — arrow keys move the ring cursor, **Tab** switches picture, **Enter** guesses, **Shift** moves faster.
-- **P** pause · **R** restart scene · **M** mute. Pick any scene from the title screen.
+- **P** pause (the pictures hide while paused — no studying on a stopped clock) · **R** restart scene · **M** mute. Pick any scene from the title screen.
 - A wrong click costs 5 seconds; finishing with no misses and no hints earns a +300 perfect-clear bonus.
 
 ---
