@@ -163,14 +163,6 @@ export class DoubleTake {
   // Screenshot staging: jump straight into a photogenic mid-game state.
   stageShot(kind) {
     if (kind === 'title') { this.screen = 'title'; return; }
-    const sceneAt = SCENES.findIndex((s) => s.id === kind);
-    if (sceneAt >= 0) {
-      this.startGame(sceneAt);
-      [0, 2, 4].forEach((i) => { if (i < this.total) this.found.add(i); });
-      this.score = 500;
-      this.say(`${this.remaining} differences still hiding…`);
-      return;
-    }
     if (kind === 'cover' || kind === 'train') {
       this.startGame(3); // Night Train: richest scene, readable at a glance
       [0, 3, 4, 6].forEach((i) => this.found.add(i));
@@ -179,6 +171,7 @@ export class DoubleTake {
       this.comboTimer = 7;
       this.timeLeft = 112;
       this.say('Found the reading passenger! 4 to go.');
+      this.messageTimer = 99;
       return;
     }
     if (kind === 'cafe') {
@@ -188,7 +181,24 @@ export class DoubleTake {
       this.combo = 3;
       this.comboTimer = 6;
       this.timeLeft = 84;
-      this.say('Found the sleeping cat! 3 to go.');
+      // A live hint ring, so the screenshot shows the hint behaving.
+      this.hintIndex = 1;
+      this.hintTimer = 99;
+      this.hintsLeft = 2;
+      this.hintsUsed = 1;
+      this.say('A hint rings one difference…');
+      this.messageTimer = 99;
+      return;
+    }
+    if (kind === 'greenhouse') {
+      this.startGame(4);
+      [0, 2, 4, 6].forEach((i) => this.found.add(i));
+      this.score = 1150;
+      this.combo = 3;
+      this.comboTimer = 6;
+      this.timeLeft = 104;
+      this.say('Found the songbird! 5 to go.');
+      this.messageTimer = 99;
       return;
     }
     if (kind === 'balloon') {
@@ -198,7 +208,8 @@ export class DoubleTake {
       this.combo = 3;
       this.comboTimer = 6;
       this.timeLeft = 128;
-      this.say('Found the middle balloon colour! 6 to go.');
+      this.say('Found the middle balloon band! 6 to go.');
+      this.messageTimer = 99;
       return;
     }
     if (kind === 'park') {
@@ -209,6 +220,15 @@ export class DoubleTake {
       this.comboTimer = 5;
       this.timeLeft = 96;
       this.say('Found the kite colour! 3 to go.');
+      this.messageTimer = 99;
+      return;
+    }
+    const sceneAt = SCENES.findIndex((s) => s.id === kind);
+    if (sceneAt >= 0) {
+      this.startGame(sceneAt);
+      [0, 2, 4].forEach((i) => { if (i < this.total) this.found.add(i); });
+      this.score = 500;
+      this.say(`${this.remaining} differences still hiding…`);
       return;
     }
     if (kind === 'win') {

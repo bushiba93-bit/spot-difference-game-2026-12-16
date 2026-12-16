@@ -976,15 +976,19 @@ function paintBalloonFestival(ctx, right) {
     ctx.fillRect(x - 16, y + r + 41, 32, 4);
   };
 
-  // Difference: big balloon stripes (left) vs polka dots (right).
-  balloon(158, 152, 66, ['#ff6b5e', '#ffd94d', '#fffaf0', '#ff8fab'], right ? 'dots' : 'stripes');
+  // Difference: one stripe of the big balloon turns teal (right).
+  balloon(158, 152, 66,
+    right ? ['#ff6b5e', '#ffd94d', '#fffaf0', '#1fb6a6'] : ['#ff6b5e', '#ffd94d', '#fffaf0', '#ff8fab'],
+    'stripes');
   // Difference: flag on the big balloon's basket — teal (left) vs absent (right).
   if (!right) {
     line(ctx, 174, 242, 174, 216, '#6b4632', 3);
     poly(ctx, [[174, 216], [196, 222], [174, 230]], '#1fb6a6');
   }
-  // Difference: middle balloon teal bands (left) vs purple bands (right).
-  balloon(352, 196, 50, right ? ['#9b6dd6', '#c39bff', '#fffaf0'] : ['#1fb6a6', '#7bd3f7', '#fffaf0'], 'bands');
+  // Difference: the middle balloon's lowest band turns purple (right).
+  balloon(352, 196, 50,
+    right ? ['#1fb6a6', '#7bd3f7', '#fffaf0', '#9b6dd6'] : ['#1fb6a6', '#7bd3f7', '#fffaf0', '#1fb6a6'],
+    'bands');
   // Difference: small balloon on the right (left only).
   if (!right) balloon(478, 104, 36, ['#ffb703', '#ff8fab', '#fffaf0'], 'stripes');
   balloon(508, 252, 30, ['#4aa8d8', '#a7e08b', '#fffaf0'], 'dots');
@@ -1162,9 +1166,9 @@ export const SCENES = [
     diffs: [
       { x: 128, y: 84, r: 44, label: 'the cloud by the sun' },
       { x: 238, y: 100, r: 42, label: 'the second flock' },
-      { x: 158, y: 152, r: 62, label: 'the big balloon pattern' },
+      { x: 158, y: 152, r: 62, label: 'the big balloon stripe' },
       { x: 478, y: 104, r: 44, label: 'the small balloon' },
-      { x: 352, y: 196, r: 54, label: 'the middle balloon colour' },
+      { x: 352, y: 196, r: 54, label: 'the middle balloon band' },
       { x: 182, y: 228, r: 36, label: 'the basket flag' },
       { x: 134, y: 350, r: 42, label: 'the chimney smoke' },
       { x: 312, y: 414, r: 36, label: 'the centre bunting flag' },

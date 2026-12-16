@@ -13,6 +13,18 @@ const PANELS = [
   { x: 664, y: 100 },
 ];
 
+// Each scene tints the frame around the twins, so a sunny café never sits
+// in a starry night void; only the Night Train (and the title) stay dark.
+const THEMES = [
+  { bg: ['#e8f6fd', '#cdeffb', '#b7e2f5'], ink: '#173a5e', sub: '#4a6f92', score: '#c77400', combo: '#d6336c', dark: false }, // Alpine Lake
+  { bg: ['#fdf3e0', '#f9e3c2', '#f3d3a4'], ink: '#5b3a1e', sub: '#8a6a48', score: '#c75b12', combo: '#d6336c', dark: false }, // Café Terrace
+  { bg: ['#fdf0dd', '#f8dcb4', '#f0c890'], ink: '#6b3d16', sub: '#96683c', score: '#b85c0e', combo: '#c2255c', dark: false }, // Autumn Park
+  { bg: ['#1b2a52', '#24365f', '#2e4476'], ink: '#ffffff', sub: '#a9c3e8', score: '#ffd94d', combo: '#ff8fab', dark: true }, // Night Train
+  { bg: ['#eaf6ec', '#d3eed8', '#b9e2c2'], ink: '#1e4d33', sub: '#4c7a5e', score: '#c77400', combo: '#d6336c', dark: false }, // Greenhouse
+  { bg: ['#e8f4fd', '#d2ecfc', '#bde0f7'], ink: '#274b73', sub: '#5b7fa6', score: '#c77400', combo: '#d6336c', dark: false }, // Balloon Festival
+];
+const TITLE_THEME = THEMES[3];
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const status = document.getElementById('status');
@@ -26,6 +38,10 @@ let clearAt = 0;
 
 const shot = new URLSearchParams(location.search).get('shot');
 if (shot) game.stageShot(shot);
+
+function theme() {
+  return game.screen === 'title' ? TITLE_THEME : THEMES[game.sceneIndex];
+}
 
 function announce(message) {
   if (status) status.textContent = message;
@@ -63,10 +79,11 @@ function drawButton(b, now) {
 }
 
 function drawBackground(now) {
+  const t = theme();
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#1b2a52');
-  g.addColorStop(0.6, '#24365f');
-  g.addColorStop(1, '#2e4476');
+  g.addColorStop(0, t.bg[0]);
+  g.addColorStop(0.6, t.bg[1]);
+  g.addColorStop(1, t.bg[2]);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
   const rnd = seeded(2026);
@@ -74,7 +91,9 @@ function drawBackground(now) {
     const x = rnd() * W;
     const y = rnd() * H;
     const tw = 0.25 + 0.55 * Math.abs(Math.sin(now * 0.7 + i));
-    circle(ctx, x, y, 1 + rnd() * 1.6, `rgba(255,255,255,${tw * 0.5})`);
+    // Stars at night; the same specks become faint paper dots by day.
+    circle(ctx, x, y, 1 + rnd() * 1.6,
+      t.dark ? `rgba(255,255,255,${tw * 0.5})` : `rgba(90,70,40,${tw * 0.10})`);
   }
   ellipse(ctx, 150, 700, 420, 130, 'rgba(127,211,247,0.10)');
   ellipse(ctx, 1160, 30, 380, 140, 'rgba(255,143,171,0.10)');
@@ -86,7 +105,7 @@ function drawBackground(now) {
     const by = (bokeh() * H + Math.sin(now * 0.24 + i * 1.7) * 14 + H) % H;
     const br = 12 + bokeh() * 38;
     const orb = ctx.createRadialGradient(bx, by, 0, bx, by, br);
-    orb.addColorStop(0, `rgba(${tints[i % 4]},0.13)`);
+    orb.addColorStop(0, `rgba(${tints[i % 4]},${t.dark ? 0.13 : 0.16})`);
     orb.addColorStop(1, `rgba(${tints[i % 4]},0)`);
     ctx.fillStyle = orb;
     ctx.beginPath();
@@ -99,7 +118,7 @@ function drawPanel(panelIndex, now, shakeX) {
   const p = PANELS[panelIndex];
   const x = p.x + shakeX;
   ctx.save();
-  ctx.shadowColor = 'rgba(5,10,30,0.55)';
+  ctx.shadowColor = theme().dark ? 'rgba(5,10,30,0.55)' : 'rgba(90,60,20,0.30)';
   ctx.shadowBlur = 26;
   ctx.shadowOffsetY = 10;
   ctx.fillStyle = '#ffffff';
@@ -121,12 +140,12 @@ function drawPanel(panelIndex, now, shakeX) {
     ctx.beginPath();
     ctx.arc(d.x, d.y, d.r * 0.82 * pulse, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 6;
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(d.x, d.y, d.r * 0.82 * pulse, 0, Math.PI * 2);
     ctx.strokeStyle = '#22c55e';
-    ctx.lineWidth = 4.5;
+    ctx.lineWidth = 4;
     ctx.stroke();
     circle(ctx, d.x + d.r * 0.58, d.y - d.r * 0.58, 13, '#22c55e');
     line(ctx, d.x + d.r * 0.58 - 5.5, d.y - d.r * 0.58, d.x + d.r * 0.58 - 1.5, d.y - d.r * 0.58 + 4.5, '#ffffff', 3);
@@ -190,17 +209,18 @@ function formatTime(seconds) {
 }
 
 function drawHud(now) {
-  text(ctx, 'DOUBLE TAKE', 40, 34, '800 25px "Trebuchet MS", Verdana, sans-serif', '#ffffff', 'left');
+  const t = theme();
+  text(ctx, 'DOUBLE TAKE', 40, 34, '800 25px "Trebuchet MS", Verdana, sans-serif', t.ink, 'left');
   text(ctx, `Scene ${game.sceneIndex + 1} of ${SCENES.length} · ${game.scene.name}`,
-    40, 64, '600 17px "Trebuchet MS", Verdana, sans-serif', '#a9c3e8', 'left');
+    40, 64, '600 17px "Trebuchet MS", Verdana, sans-serif', t.sub, 'left');
 
   // The counter the whole game turns on, big and unmissable.
   const pillW = 372;
   const pillX = (W - pillW) / 2;
-  ctx.fillStyle = 'rgba(255,255,255,0.13)';
+  ctx.fillStyle = t.dark ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.55)';
   rr(ctx, pillX, 14, pillW, 56, 28);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.strokeStyle = t.dark ? 'rgba(255,255,255,0.35)' : 'rgba(90,70,40,0.25)';
   ctx.lineWidth = 1.5;
   rr(ctx, pillX, 14, pillW, 56, 28);
   ctx.stroke();
@@ -213,20 +233,20 @@ function drawHud(now) {
     } else {
       ctx.beginPath();
       ctx.arc(cx, 32, 10, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.strokeStyle = t.dark ? 'rgba(255,255,255,0.75)' : 'rgba(90,70,40,0.45)';
       ctx.lineWidth = 2.5;
       ctx.stroke();
-      text(ctx, '?', cx, 33, '700 13px "Trebuchet MS", Verdana, sans-serif', 'rgba(255,255,255,0.85)');
+      text(ctx, '?', cx, 33, '700 13px "Trebuchet MS", Verdana, sans-serif', t.sub);
     }
   }
   text(ctx, `Found ${game.foundCount} of ${game.total} — ${game.remaining} left`,
-    W / 2, 58, '800 19px "Trebuchet MS", Verdana, sans-serif', '#ffffff');
+    W / 2, 58, '800 20px "Trebuchet MS", Verdana, sans-serif', t.ink);
 
   // Timer bar under the panels' top edge.
   const frac = Math.max(0, game.timeLeft / game.scene.time);
   const barX = 36;
   const barW = W - 72;
-  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fillStyle = t.dark ? 'rgba(255,255,255,0.16)' : 'rgba(90,70,40,0.18)';
   rr(ctx, barX, 82, barW, 10, 5);
   ctx.fill();
   const urgent = game.timeLeft <= 15 && game.screen === 'play';
@@ -236,21 +256,22 @@ function drawHud(now) {
     ctx.fill();
   }
 
-  text(ctx, `Score ${game.score}`, 1240, 32, '800 25px "Trebuchet MS", Verdana, sans-serif', '#ffd94d', 'right');
+  text(ctx, `Score ${game.score}`, 1240, 32, '800 25px "Trebuchet MS", Verdana, sans-serif', t.score, 'right');
   text(ctx, `Time ${formatTime(game.timeLeft)}`, 1240, 62,
-    '700 19px "Trebuchet MS", Verdana, sans-serif', urgent ? '#ff8a7a' : '#a9c3e8', 'right');
+    '700 19px "Trebuchet MS", Verdana, sans-serif', urgent ? '#e03131' : t.sub, 'right');
   if (game.combo >= 2 && game.screen === 'play') {
-    text(ctx, `Combo ×${game.combo}`, 1240, 656, '800 20px "Trebuchet MS", Verdana, sans-serif', '#ff8fab', 'right');
+    text(ctx, `Combo ×${game.combo}`, 1240, 656, '800 20px "Trebuchet MS", Verdana, sans-serif', t.combo, 'right');
   }
 }
 
 function drawFooter(now) {
+  const t = theme();
   const y = 644;
   if (game.messageTimer > 0 && game.message) {
-    text(ctx, game.message, W / 2, y + 6, '700 23px "Trebuchet MS", Verdana, sans-serif', '#ffffff');
+    text(ctx, game.message, W / 2, y + 6, '700 23px "Trebuchet MS", Verdana, sans-serif', t.ink);
   } else {
     text(ctx, 'Click a difference on either picture — both twins get ringed.',
-      W / 2, y + 6, '600 20px "Trebuchet MS", Verdana, sans-serif', '#a9c3e8');
+      W / 2, y + 6, '600 20px "Trebuchet MS", Verdana, sans-serif', t.sub);
   }
   addButton(36, y + 28, 196, 44, `Hint ×${game.hintsLeft}  (−${HINT_COST})`,
     () => { if (game.useHint() >= 0) sfx.hint(); },
@@ -260,8 +281,8 @@ function drawFooter(now) {
   addButton(394, y + 28, 130, 44, 'Restart', () => { game.startScene(game.sceneIndex); sfx.click(); }, { fontSize: 18 });
   addButton(1048, y + 28, 196, 44, sfx.muted ? 'Sound: off' : 'Sound: on',
     () => { sfx.toggleMute(); }, { fontSize: 18 });
-  text(ctx, 'Arrows + Enter guess · H hint · P pause · M mute',
-    W / 2, y + 50, '600 16px "Trebuchet MS", Verdana, sans-serif', '#7e97c4');
+  // Keyboard hints live on the pause card, not under the pictures: the
+  // footer stays one clear line and four buttons.
   void now;
 }
 
@@ -423,7 +444,11 @@ function draw(now) {
     drawFooter(now);
 
     if (game.screen === 'paused') {
-      const card = drawOverlayCard('Paused', ['Take a breath. The pictures will wait.'], now);
+      const card = drawOverlayCard('Paused', [
+        'Take a breath. The pictures will wait.',
+        'Arrows + Enter guess · Tab switches picture',
+        'H hint · P pause · R restart · M mute',
+      ], now);
       addButton(W / 2 - 130, card.y + card.h - 92, 260, 56, 'Keep spotting',
         () => togglePause(), { primary: true, fontSize: 23 });
     } else if (game.screen === 'clear') {
